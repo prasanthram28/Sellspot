@@ -5,6 +5,7 @@ import { ListingProvider } from './context/ListingContext';
 import Navbar from './components/Navbar';
 import WishlistDrawer from './components/WishlistDrawer';
 import Footer from './components/Footer';
+import MobileBottomNav from './components/MobileBottomNav';
 import Home from './pages/Home';
 import CategoryPage from './pages/CategoryPage';
 import ProductDetails from './pages/ProductDetails';
@@ -33,8 +34,7 @@ export default function App() {
           <BrowserRouter>
             <Navbar />
             <WishlistDrawer />
-            <main className="min-h-screen pt-24">
-
+            <main className="min-h-screen pt-28 md:pt-24 pb-24 md:pb-0">
               <Routes>
                 <Route
                   path="/dashboard"
@@ -69,6 +69,7 @@ export default function App() {
               </Routes>
             </main>
             <Footer />
+            <MobileBottomNav />
           </BrowserRouter>
         </ListingProvider>
       </AuthProvider>

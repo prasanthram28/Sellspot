@@ -1,33 +1,29 @@
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
+  LayoutGrid,
   Car,
   Smartphone,
+  Bike,
   Laptop,
   Home,
-  Bike,
   Sofa,
   Shirt,
-  Wrench,
-  Refrigerator,
-  Watch,
-  LayoutGrid,
+  Dumbbell,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/mockListings';
 import { useListings } from '../context/ListingContext';
 
 const ICON_MAP = {
+  LayoutGrid,
   Car,
   Smartphone,
+  Bike,
   Laptop,
   Home,
-  Bike,
   Sofa,
   Shirt,
-  Wrench,
-  Refrigerator,
-  Watch,
-  LayoutGrid,
+  Dumbbell,
 };
 
 export default function CategoryBar() {
@@ -35,25 +31,31 @@ export default function CategoryBar() {
   const { listings } = useListings();
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 sm:px-6 pt-8">
-      <div className="flex items-center justify-between mb-5">
-        <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Browse by Category
-        </h2>
-        {slug && (
-          <Link
-            to="/"
-            className="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Back to All Deals
-          </Link>
-        )}
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 md:pt-10">
+      {/* Section heading shown on tablet/desktop */}
+      <div className="hidden md:flex items-center justify-between mb-5">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Browse by Category
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Find pre-owned deals across 8 verified categories
+          </p>
+        </div>
+        <Link
+          to="/category/all"
+          className="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-amber-400 hover:underline"
+        >
+          View All ({listings.length}) →
+        </Link>
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
+      {/* Horizontal Circular Icons on Mobile / Card Grid on Desktop */}
+      <div className="flex items-center gap-4 overflow-x-auto pb-1 no-scrollbar md:grid md:grid-cols-5 lg:grid-cols-9 md:gap-3 md:overflow-visible">
         {CATEGORIES.map((cat, idx) => {
           const IconComponent = ICON_MAP[cat.icon] || LayoutGrid;
           const isActive = slug === cat.id || (!slug && cat.id === 'all');
+          const isGoldRing = idx % 2 === 0;
           const itemCount =
             cat.id === 'all'
               ? listings.length
@@ -62,31 +64,32 @@ export default function CategoryBar() {
           return (
             <motion.div
               key={cat.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.04 }}
+              transition={{ delay: idx * 0.03 }}
+              className="shrink-0"
             >
               <Link
                 to={cat.id === 'all' ? '/category/all' : `/category/${cat.id}`}
-                className={`group flex flex-col items-center rounded-2xl border p-3.5 transition-all ${
-                  isActive
-                    ? 'border-blue-500 bg-blue-600/15 shadow-lg shadow-blue-950/15'
-                    : 'border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0E1628] hover:border-blue-500/50 hover:-translate-y-1'
-                }`}
+                className="group flex flex-col items-center md:rounded-2xl md:border md:border-slate-200/90 md:dark:border-white/10 md:bg-white md:dark:bg-[#0E1628] md:p-3.5 md:hover:border-blue-500/50 transition-all"
               >
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-full border transition-all ${
+                  className={`flex h-13 w-13 items-center justify-center rounded-full border-2 transition-all ${
                     isActive
-                      ? 'border-amber-400/60 bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow'
-                      : 'border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-amber-400 group-hover:bg-blue-600 group-hover:text-white'
+                      ? 'border-amber-400 bg-blue-600/25 text-amber-300 shadow-[0_0_14px_rgba(250,204,21,0.3)]'
+                      : isGoldRing
+                      ? 'border-[#FACC15]/85 bg-[#121B2E] text-[#FACC15] shadow-[0_0_12px_rgba(250,204,21,0.18)]'
+                      : 'border-[#3B82F6]/85 bg-[#121B2E] text-[#60A5FA] shadow-[0_0_12px_rgba(59,130,246,0.18)]'
                   }`}
                 >
                   <IconComponent className="h-5 w-5" />
                 </div>
-                <span className="mt-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-100">
-                  {cat.name}
+
+                <span className="mt-2 text-[11px] md:text-xs font-semibold md:font-extrabold text-slate-700 dark:text-slate-200 truncate max-w-[68px] md:max-w-full">
+                  {cat.id === 'all' ? 'All' : cat.name}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+
+                <span className="hidden md:inline text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {itemCount} {itemCount === 1 ? 'ad' : 'ads'}
                 </span>
               </Link>
