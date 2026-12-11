@@ -46,8 +46,8 @@ export default function Home() {
 
   return (
     <div className="pt-4">
-      {/* Midnight Royal Blue & Gold Moving Carousel Hero */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-2">
+      {/* Midnight Royal Blue & Gold Moving Carousel Hero (Hidden on Mobile) */}
+      <section className="hidden md:block mx-auto max-w-7xl px-4 sm:px-6 pt-2">
         <div className="relative overflow-hidden rounded-3xl border border-blue-500/25 bg-gradient-to-br from-[#0F1B38] via-[#0B1326] to-[#080D1A] shadow-2xl">
           {/* Ambient Blue & Gold Glow Orbs */}
           <motion.div
@@ -200,8 +200,8 @@ export default function Home() {
       {/* Interactive Category Section */}
       <CategoryBar />
 
-            {/* Product Recommendations Grid: Local Area First, Then Remaining Deals */}
-      <section id="deals" className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 space-y-14">
+      {/* Product Recommendations Grid: Local Area First, Then Remaining Deals */}
+      <section id="deals" className="mx-auto max-w-7xl px-4 sm:px-6 pt-6 md:pt-12 space-y-14">
         {/* Section 1: Exact Location / Nearby Products First */}
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -210,7 +210,7 @@ export default function Home() {
                 <MapPin className="h-3.5 w-3.5" />
                 Priority Local Feed
               </div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 {searchQuery
                   ? `Search Results for "${searchQuery}"`
                   : `Deals Near ${selectedCity}`}
@@ -273,8 +273,7 @@ export default function Home() {
             return (
               <div className="space-y-14">
                 {localMatches.length > 0 ? (
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
->
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                     {localMatches.map((product, index) => (
                       <ProductCard key={product.id} product={product} index={index} />
                     ))}
@@ -296,7 +295,7 @@ export default function Home() {
                         Explore verified listings from other cities
                       </p>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                       {otherDeals.map((product, index) => (
                         <ProductCard key={product.id} product={product} index={index} />
                       ))}

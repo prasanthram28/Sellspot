@@ -23,7 +23,6 @@ import {
   ChevronDown,
   Navigation,
   Package,
-  Menu,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -63,14 +62,13 @@ export default function Navbar() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [notifHovered, setNotifHovered] = useState(false);
   const [profileHovered, setProfileHovered] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [customCity, setCustomCity] = useState('');
   const locationRef = useRef(null);
   const navigate = useNavigate();
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
-  // Reset hover states cleanly whenever auth user changes (e.g., right after login)
   useEffect(() => {
     setProfileHovered(false);
     setLocationOpen(false);
@@ -95,7 +93,7 @@ export default function Navbar() {
     showToast?.(`Location set to ${formatted}`);
     setCustomCity('');
     setLocationOpen(false);
-    setMobileMenuOpen(false);
+    setMobileDrawerOpen(false);
   };
 
   const handleSearchSubmit = (e) => {
@@ -110,40 +108,75 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 pointer-events-none">
-        <div className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3 rounded-2xl border border-slate-200 dark:border-blue-500/25 bg-white/95 dark:bg-[#0C1322]/95 px-3 sm:px-5 shadow-xl shadow-slate-900/10 dark:shadow-black/50 backdrop-blur-xl">
-          {/* SellSpot Brand Logo */}
-                    {/* SellSpot Brand Logo */}
-          <Link
-            to="/"
-            onClick={() => setSearchQuery('')}
-            className="flex items-center gap-2.5 sm:gap-3 shrink-0 group"
-          >
-            <SellSpotLogo size="sm" withHexagon={false} />
+      <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-2.5 sm:pt-3 pointer-events-none">
+        <div className="pointer-events-auto mx-auto max-w-[1440px] rounded-2xl border border-slate-200 dark:border-blue-500/25 bg-white/95 dark:bg-[#0C1322]/95 px-3.5 sm:px-5 py-2.5 md:py-0 md:h-16 shadow-xl shadow-slate-900/10 dark:shadow-black/50 backdrop-blur-xl flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-3">
+          {/* ROW 1 (Mobile) / LEFT + RIGHT (Desktop) */}
+          <div className="flex items-center justify-between gap-2 md:contents">
+            {/* Brand Logo + Mobile Location */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                to="/"
+                onClick={() => setSearchQuery('')}
+                className="flex items-center gap-2.5 shrink-0"
+              >
+                <SellSpotLogo size="sm" withHexagon={false} />
+                <div className="flex flex-col">
+                  <span className="text-xl sm:text-2xl font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">
+                    Sell<span className="text-blue-500">Spot</span>
+                  </span>
+                  <span className="hidden md:inline text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500 mt-0.5">
+                    India Marketplace
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMobileDrawerOpen(true);
+                    }}
+                    className="flex md:hidden items-center gap-1 text-[11px] font-bold text-amber-400 mt-0.5 max-w-[175px] cursor-pointer"
+                  >
+                    <MapPin className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{selectedCity}</span>
+                    <ChevronDown className="h-3 w-3 shrink-0" />
+                  </button>
+                </div>
+              </Link>
+            </div>
 
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">
-                Sell<span className="text-blue-500">Spot</span>
-              </span>
-              <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500 mt-0.5">
-                India Marketplace
-              </span>
+            {/* Mobile Right Icons: Profile Avatar + Notification Bell (Exact Mockup Match) */}
+            <div className="flex md:hidden items-center gap-2">
               <button
                 type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(true);
-                }}
-                className="flex sm:hidden items-center gap-1 text-[10px] font-bold text-amber-500 mt-0.5 max-w-[135px] truncate cursor-pointer"
+                onClick={toggleTheme}
+                aria-label="Toggle Theme"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#131C31] text-slate-700 dark:text-amber-400 cursor-pointer"
               >
-                <MapPin className="h-3 w-3 shrink-0" />
-                <span className="truncate">{selectedCity}</span>
+                {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+
+              <Link
+                to={user ? '/dashboard' : '/login'}
+                aria-label="Account"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-black text-white shadow"
+              >
+                {user ? user.name.charAt(0).toUpperCase() : <User className="h-4 w-4" />}
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                aria-label="Notifications and Menu"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#131C31] text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400" />
+                )}
               </button>
             </div>
-          </Link>
+          </div>
 
-
-          {/* Hover-Activated Desktop Location Picker */}
+          {/* Desktop Hover Location Picker */}
           <div
             ref={locationRef}
             onMouseEnter={() => setLocationOpen(true)}
@@ -208,7 +241,6 @@ export default function Navbar() {
                       </div>
                     </button>
 
-                    {/* Custom City / Area Input */}
                     <form onSubmit={handleCustomCitySubmit} className="mt-3 flex gap-1.5">
                       <input
                         type="text"
@@ -265,18 +297,18 @@ export default function Navbar() {
             </AnimatePresence>
           </div>
 
-          {/* Search + Voice Search Bar */}
+          {/* ROW 2 (Mobile Full-Width Search) / CENTER (Desktop Search) */}
           <form
             onSubmit={handleSearchSubmit}
-            className="flex flex-1 max-w-md items-center rounded-xl border border-slate-300 dark:border-blue-500/30 bg-slate-100 dark:bg-[#131C31] pl-2.5 sm:pl-3.5 pr-1 sm:pr-1.5 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all"
+            className="flex w-full md:flex-1 md:max-w-md items-center rounded-xl border border-slate-300 dark:border-blue-500/30 bg-slate-100 dark:bg-[#131C31] pl-3 pr-1.5 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all"
           >
             <Search className="h-4 w-4 text-slate-400 shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search cars, iPhones, bikes..."
-              className="w-full min-w-0 bg-transparent px-2 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+              placeholder="Search cars, phones, bikes..."
+              className="w-full min-w-0 bg-transparent px-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -291,24 +323,24 @@ export default function Navbar() {
               type="button"
               onClick={() => setVoiceOpen(true)}
               title="Voice Search"
-              className="mr-1 flex items-center gap-1 rounded-lg bg-blue-600/15 px-2 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-colors shrink-0 cursor-pointer"
+              className="flex items-center gap-1 rounded-lg bg-blue-600/15 px-2 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-colors shrink-0 cursor-pointer"
             >
               <Mic className="h-4 w-4" />
               <span className="hidden lg:inline">Voice</span>
             </button>
             <button
               type="submit"
-              className="hidden sm:flex rounded-lg bg-blue-600 p-2 text-white hover:bg-blue-500 transition-colors shrink-0 cursor-pointer"
+              className="hidden md:flex ml-1 rounded-lg bg-blue-600 p-2 text-white hover:bg-blue-500 transition-colors shrink-0 cursor-pointer"
             >
               <Search className="h-4 w-4 stroke-[2.5]" />
             </button>
           </form>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Hover-Activated Notifications Bell */}
+          {/* Desktop Right Controls */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            {/* Hover Notifications */}
             <div
-              className="relative hidden sm:block"
+              className="relative"
               onMouseEnter={() => setNotifHovered(true)}
               onMouseLeave={() => setNotifHovered(false)}
             >
@@ -372,7 +404,7 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
-            {/* Wishlist Heart Button */}
+            {/* Wishlist */}
             <button
               type="button"
               onClick={() => setWishlistOpen(true)}
@@ -392,293 +424,265 @@ export default function Navbar() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle Light/Dark Mode"
-              className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#131C31] text-slate-700 dark:text-amber-400 hover:border-blue-500/40 transition-all cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#131C31] text-slate-700 dark:text-amber-400 hover:border-blue-500/40 transition-all cursor-pointer"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* Membership Link */}
+            {/* Membership */}
             <Link
               to="/membership"
-              title="Seller Membership Plans"
-              className="hidden md:flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3 py-2.5 text-xs font-extrabold text-amber-600 dark:text-amber-400 hover:bg-amber-400 hover:text-slate-950 transition-all"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3 py-2.5 text-xs font-extrabold text-amber-600 dark:text-amber-400 hover:bg-amber-400 hover:text-slate-950 transition-all"
             >
               <Crown className="h-4 w-4" />
               <span>Pro</span>
             </Link>
 
-            {/* + Sell Button */}
+            {/* + Sell */}
             <Link
               to={user ? '/post-ad' : '/login'}
               state={!user ? { from: '/post-ad' } : undefined}
-              className="flex items-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-blue-600/30 hover:brightness-110 transition-all"
+              className="flex items-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-md shadow-blue-600/30 hover:brightness-110 transition-all"
             >
               <Plus className="h-4 w-4 stroke-[2.8]" />
               <span>Sell</span>
             </Link>
 
-            {/* Desktop Hover-Only Profile Card OR Login */}
-            <div className="hidden md:block">
-              {user ? (
-                <div
-                  className="relative"
-                  onMouseEnter={() => setProfileHovered(true)}
-                  onMouseLeave={() => setProfileHovered(false)}
+            {/* Desktop Hover Profile Card OR Login */}
+            {user ? (
+              <div
+                className="relative"
+                onMouseEnter={() => setProfileHovered(true)}
+                onMouseLeave={() => setProfileHovered(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setProfileHovered((prev) => !prev)}
+                  className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white hover:border-blue-500 transition-colors cursor-pointer"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setProfileHovered((prev) => !prev)}
-                    className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white hover:border-blue-500 transition-colors cursor-pointer"
-                  >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-black text-white">
-                      {user.name.charAt(0).toUpperCase()}
-                    </div>
-                    <span className="hidden lg:inline max-w-[90px] truncate">{user.name}</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
-                        profileHovered ? 'rotate-180 text-blue-500' : ''
-                      }`}
-                    />
-                  </button>
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-black text-white">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="hidden lg:inline max-w-[90px] truncate">{user.name}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
+                      profileHovered ? 'rotate-180 text-blue-500' : ''
+                    }`}
+                  />
+                </button>
 
-                  <AnimatePresence>
-                    {profileHovered && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                        transition={{ duration: 0.16 }}
-                        className="absolute right-0 pt-2.5 w-80 z-50"
-                      >
-                        <div className="rounded-2xl border border-slate-200 dark:border-blue-500/25 bg-white dark:bg-[#0E1628] p-5 shadow-2xl">
-                          {/* User Header */}
-                          <div className="flex items-center gap-3 border-b border-slate-100 dark:border-white/10 pb-3.5">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-lg font-black text-white shadow">
-                              {user.name.charAt(0).toUpperCase()}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <p className="truncate text-sm font-extrabold">{user.name}</p>
-                                <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-blue-500">
-                                  {user.role}
-                                </span>
-                              </div>
-                              <p className="truncate text-xs text-slate-500">{user.email}</p>
-                            </div>
+                <AnimatePresence>
+                  {profileHovered && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      transition={{ duration: 0.16 }}
+                      className="absolute right-0 pt-2.5 w-80 z-50"
+                    >
+                      <div className="rounded-2xl border border-slate-200 dark:border-blue-500/25 bg-white dark:bg-[#0E1628] p-5 shadow-2xl">
+                        <div className="flex items-center gap-3 border-b border-slate-100 dark:border-white/10 pb-3.5">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-lg font-black text-white shadow">
+                            {user.name.charAt(0).toUpperCase()}
                           </div>
-
-                          {/* Current Location & Membership Summary */}
-                          <div className="my-3.5 space-y-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] p-3 text-xs">
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-500">Area</span>
-                              <span className="font-bold truncate max-w-[160px] text-slate-800 dark:text-slate-200">
-                                {selectedCity}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate text-sm font-extrabold">{user.name}</p>
+                              <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-blue-500">
+                                {user.role}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-500">Membership</span>
-                              {user.membership ? (
-                                <span className="inline-flex items-center gap-1 font-extrabold text-amber-400">
-                                  <Sparkles className="h-3.5 w-3.5" />
-                                  {user.membership.name} ({user.membership.adsRemaining} left)
-                                </span>
-                              ) : (
-                                <span className="font-bold text-amber-500">Free Explorer</span>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Rich Navigation Options */}
-                          <div className="space-y-1 text-xs font-bold">
-                            <Link
-                              to="/dashboard"
-                              onClick={() => setProfileHovered(false)}
-                              className="flex items-center gap-2.5 rounded-xl bg-blue-500/10 px-3 py-2.5 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-colors"
-                            >
-                              <Package className="h-4 w-4" />
-                              My Seller Dashboard
-                            </Link>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setProfileHovered(false);
-                                setWishlistOpen(true);
-                              }}
-                              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors cursor-pointer"
-                            >
-                              <span className="flex items-center gap-2.5">
-                                <Heart className="h-4 w-4 text-rose-500" />
-                                Saved Wishlist
-                              </span>
-                              <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] text-rose-500">
-                                {wishlist.length}
-                              </span>
-                            </button>
-
-                            <Link
-                              to="/membership"
-                              onClick={() => setProfileHovered(false)}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors"
-                            >
-                              <Crown className="h-4 w-4 text-amber-400" />
-                              {user.membership ? 'Manage Membership Plan' : 'Upgrade to Seller Pro'}
-                            </Link>
-
-                            <Link
-                              to="/post-ad"
-                              onClick={() => setProfileHovered(false)}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors"
-                            >
-                              <Plus className="h-4 w-4 text-blue-500" />
-                              Post New Ad
-                            </Link>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                detectLiveLocation(false);
-                                setProfileHovered(false);
-                              }}
-                              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors cursor-pointer"
-                            >
-                              <LocateFixed className="h-4 w-4 text-sky-400" />
-                              Refresh Live GPS Area
-                            </button>
-
-                            {isAdmin && (
-                              <Link
-                                to="/admin"
-                                onClick={() => setProfileHovered(false)}
-                                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-amber-400 hover:bg-amber-400/10 transition-colors"
-                              >
-                                <ShieldCheck className="h-4 w-4" />
-                                Admin Control Panel
-                              </Link>
-                            )}
-
-                            <div className="my-1 border-t border-slate-100 dark:border-white/10" />
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setProfileHovered(false);
-                                logout();
-                                navigate('/');
-                              }}
-                              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                            >
-                              <LogOut className="h-4 w-4" />
-                              Sign Out
-                            </button>
+                            <p className="truncate text-xs text-slate-500">{user.email}</p>
                           </div>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ) : (
-                <Link
-                  to="/login"
-                  className="flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#131C31] px-4 py-2.5 text-sm font-bold text-slate-800 dark:text-white hover:border-blue-500 transition-all"
-                >
-                  <User className="h-4 w-4 text-blue-500" />
-                  <span>Login</span>
-                </Link>
-              )}
-            </div>
 
-            {/* Mobile Hamburger Menu Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open Mobile Menu"
-              className="flex xl:hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#131C31] text-slate-800 dark:text-white hover:border-blue-500 transition-colors cursor-pointer"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+                        <div className="my-3.5 space-y-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] p-3 text-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-500">Area</span>
+                            <span className="font-bold truncate max-w-[160px] text-slate-800 dark:text-slate-200">
+                              {selectedCity}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-500">Membership</span>
+                            {user.membership ? (
+                              <span className="inline-flex items-center gap-1 font-extrabold text-amber-400">
+                                <Sparkles className="h-3.5 w-3.5" />
+                                {user.membership.name} ({user.membership.adsRemaining} left)
+                              </span>
+                            ) : (
+                              <span className="font-bold text-amber-500">Free Explorer</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="space-y-1 text-xs font-bold">
+                          <Link
+                            to="/dashboard"
+                            onClick={() => setProfileHovered(false)}
+                            className="flex items-center gap-2.5 rounded-xl bg-blue-500/10 px-3 py-2.5 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-colors"
+                          >
+                            <Package className="h-4 w-4" />
+                            My Seller Dashboard
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileHovered(false);
+                              setWishlistOpen(true);
+                            }}
+                            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <Heart className="h-4 w-4 text-rose-500" />
+                              Saved Wishlist
+                            </span>
+                            <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] text-rose-500">
+                              {wishlist.length}
+                            </span>
+                          </button>
+
+                          <Link
+                            to="/membership"
+                            onClick={() => setProfileHovered(false)}
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors"
+                          >
+                            <Crown className="h-4 w-4 text-amber-400" />
+                            {user.membership ? 'Manage Membership Plan' : 'Upgrade to Seller Pro'}
+                          </Link>
+
+                          <Link
+                            to="/post-ad"
+                            onClick={() => setProfileHovered(false)}
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors"
+                          >
+                            <Plus className="h-4 w-4 text-blue-500" />
+                            Post New Ad
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              detectLiveLocation(false);
+                              setProfileHovered(false);
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-blue-500/10 hover:text-blue-500 transition-colors cursor-pointer"
+                          >
+                            <LocateFixed className="h-4 w-4 text-sky-400" />
+                            Refresh Live GPS Area
+                          </button>
+
+                          {isAdmin && (
+                            <Link
+                              to="/admin"
+                              onClick={() => setProfileHovered(false)}
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-amber-400 hover:bg-amber-400/10 transition-colors"
+                            >
+                              <ShieldCheck className="h-4 w-4" />
+                              Admin Control Panel
+                            </Link>
+                          )}
+
+                          <div className="my-1 border-t border-slate-100 dark:border-white/10" />
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileHovered(false);
+                              logout();
+                              navigate('/');
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          >
+                            <LogOut className="h-4 w-4" />
+                            Sign Out
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#131C31] px-4 py-2.5 text-sm font-bold text-slate-800 dark:text-white hover:border-blue-500 transition-all"
+              >
+                <User className="h-4 w-4 text-blue-500" />
+                <span>Login</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Mobile & Tablet Slide-Out Navigation Drawer */}
+      {/* Mobile Location & Notifications Sheet */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {mobileDrawerOpen && (
           <>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 z-[9998] bg-slate-950/70 backdrop-blur-sm xl:hidden"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="fixed inset-0 z-[9998] bg-slate-950/70 backdrop-blur-sm md:hidden"
             />
             <motion.aside
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="fixed top-0 right-0 bottom-0 z-[9999] w-80 max-w-[85vw] overflow-y-auto border-l border-slate-200 dark:border-blue-500/25 bg-white dark:bg-[#0A0F1D] p-5 shadow-2xl xl:hidden"
+              className="fixed inset-x-0 bottom-0 z-[9999] max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-slate-200 dark:border-blue-500/25 bg-white dark:bg-[#0A0F1D] p-5 shadow-2xl md:hidden"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <SellSpotLogo size="sm" withHexagon={false} />
-                  <span className="text-lg font-extrabold text-slate-900 dark:text-white">
-                    Sell<span className="text-blue-500">Spot</span>
-                  </span>
-                </div>
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3.5">
+                <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                  Location & Alerts
+                </span>
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl border border-slate-200 dark:border-white/10 p-2 text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="rounded-xl border border-slate-200 dark:border-white/10 p-2 text-slate-500 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Location Selector inside Mobile Drawer */}
+              {/* Location Selector */}
               <div className="mt-4 rounded-2xl border border-slate-200 dark:border-blue-500/25 bg-slate-50 dark:bg-[#11192E] p-3.5">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Active Location
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white">
-                  <MapPin className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                  <span className="truncate">{selectedCity}</span>
-                </p>
-
                 <button
                   type="button"
                   onClick={() => {
                     detectLiveLocation(false);
-                    setMobileMenuOpen(false);
+                    setMobileDrawerOpen(false);
                   }}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-xs font-extrabold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-xs font-extrabold text-white cursor-pointer"
                 >
                   {detectingLocation ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Navigation className="h-3.5 w-3.5" />
+                    <Navigation className="h-4 w-4" />
                   )}
                   Detect Exact GPS Location
                 </button>
 
-                {/* Custom City Input (Mobile) */}
                 <form onSubmit={handleCustomCitySubmit} className="mt-2.5 flex gap-1.5">
                   <input
                     type="text"
                     value={customCity}
                     onChange={(e) => setCustomCity(e.target.value)}
-                    placeholder="Enter city (e.g., Chennai, Bengaluru)..."
-                    className="w-full rounded-xl border border-slate-300 dark:border-blue-500/30 bg-white dark:bg-[#131C31] px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
+                    placeholder="Enter city (e.g., Bengaluru, Chennai)..."
+                    className="w-full rounded-xl border border-slate-300 dark:border-blue-500/30 bg-white dark:bg-[#131C31] px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="shrink-0 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-300 transition-colors cursor-pointer"
+                    className="shrink-0 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 cursor-pointer"
                   >
                     Set
                   </button>
                 </form>
 
-                <div className="mt-3 max-h-36 overflow-y-auto space-y-1 border-t border-slate-200/70 dark:border-white/10 pt-2.5">
+                <div className="mt-3 max-h-40 overflow-y-auto space-y-1">
                   {POPULAR_LOCATIONS.map((loc) => {
                     const fullLabel = `${loc.area}, ${loc.state === 'Andhra Pradesh' ? 'AP' : loc.state}`;
                     return (
@@ -687,11 +691,11 @@ export default function Navbar() {
                         type="button"
                         onClick={() => {
                           setSelectedCity(fullLabel);
-                          setMobileMenuOpen(false);
+                          setMobileDrawerOpen(false);
                         }}
-                        className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-slate-700 dark:text-slate-300 hover:bg-blue-500/10 hover:text-blue-500 cursor-pointer"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-blue-500/10 cursor-pointer"
                       >
-                        <span className="truncate">{loc.area}</span>
+                        <span className="truncate font-semibold">{loc.area}</span>
                         <span className="text-[10px] text-slate-400">{loc.state}</span>
                       </button>
                     );
@@ -699,117 +703,31 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {/* Navigation & Account Actions */}
-              <div className="mt-5 space-y-1.5 text-xs font-bold">
-                {user ? (
-                  <>
-                    <div className="mb-3 flex items-center gap-3 rounded-xl bg-blue-500/10 p-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-black text-white">
-                        {user.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
-                          {user.name}
-                        </p>
-                        <p className="truncate text-[11px] text-slate-500">{user.email}</p>
-                      </div>
-                    </div>
-
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10"
-                    >
-                      <Package className="h-4 w-4" />
-                      My Seller Dashboard
-                    </Link>
-
-                    {isAdmin && (
-                      <Link
-                        to="/admin"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-amber-400 hover:bg-amber-400/10"
-                      >
-                        <ShieldCheck className="h-4 w-4" />
-                        Admin Control Panel
-                      </Link>
-                    )}
-                  </>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-extrabold text-white"
+              {/* Notifications List */}
+              <div className="mt-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                    Notifications
+                  </span>
+                  <button
+                    type="button"
+                    onClick={markAllNotificationsRead}
+                    className="text-xs font-bold text-blue-500 cursor-pointer"
                   >
-                    <User className="h-4 w-4" />
-                    Sign In / Create Account
-                  </Link>
-                )}
-
-                <Link
-                  to="/membership"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-amber-500 hover:bg-amber-400/10"
-                >
-                  <Crown className="h-4 w-4" />
-                  Pro Seller Membership
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setWishlistOpen(true);
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-blue-500/10 cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Heart className="h-4 w-4 text-rose-500" />
-                    Saved Wishlist
-                  </span>
-                  <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] text-rose-500">
-                    {wishlist.length}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    toggleTheme();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-blue-500/10 cursor-pointer"
-                >
-                  {darkMode ? (
-                    <>
-                      <Sun className="h-4 w-4 text-amber-400" />
-                      Switch to Light Mode
-                    </>
-                  ) : (
-                    <>
-                      <Moon className="h-4 w-4 text-blue-500" />
-                      Switch to Dark Mode
-                    </>
-                  )}
-                </button>
-
-                {user && (
-                  <>
-                    <div className="my-2 border-t border-slate-100 dark:border-white/10" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        logout();
-                        setMobileMenuOpen(false);
-                        navigate('/');
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                    Mark all read
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {notifications.map((n) => (
+                    <div
+                      key={n.id}
+                      className="rounded-xl border border-slate-200/70 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-3 text-xs"
                     >
-                      <LogOut className="h-4 w-4" />
-                      Sign Out
-                    </button>
-                  </>
-                )}
+                      <p className="font-bold text-slate-900 dark:text-white">{n.title}</p>
+                      <p className="mt-0.5 text-slate-500 dark:text-slate-400">{n.message}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </motion.aside>
           </>
