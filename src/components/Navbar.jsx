@@ -113,6 +113,7 @@ export default function Navbar() {
       <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 pointer-events-none">
         <div className="pointer-events-auto mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3 rounded-2xl border border-slate-200 dark:border-blue-500/25 bg-white/95 dark:bg-[#0C1322]/95 px-3 sm:px-5 shadow-xl shadow-slate-900/10 dark:shadow-black/50 backdrop-blur-xl">
           {/* SellSpot Brand Logo */}
+                    {/* SellSpot Brand Logo */}
           <Link
             to="/"
             onClick={() => setSearchQuery('')}
@@ -127,8 +128,20 @@ export default function Navbar() {
               <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500 mt-0.5">
                 India Marketplace
               </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(true);
+                }}
+                className="flex sm:hidden items-center gap-1 text-[10px] font-bold text-amber-500 mt-0.5 max-w-[135px] truncate cursor-pointer"
+              >
+                <MapPin className="h-3 w-3 shrink-0" />
+                <span className="truncate">{selectedCity}</span>
+              </button>
             </div>
           </Link>
+
 
           {/* Hover-Activated Desktop Location Picker */}
           <div

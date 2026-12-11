@@ -67,10 +67,9 @@ export default function ProductCard({ product, index = 0 }) {
               e.currentTarget.src =
                 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80';
             }}
-            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-              product.sold ? 'opacity-65 grayscale-[30%]' : ''
-            }`}
+            className="h-36 sm:h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
+
           <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/65 to-transparent" />
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-medium text-white">
             <span className="flex items-center gap-1 rounded bg-black/50 px-1.5 py-0.5 backdrop-blur-sm">
