@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ListingProvider } from './context/ListingContext';
+import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/Navbar';
 import WishlistDrawer from './components/WishlistDrawer';
 import Footer from './components/Footer';
@@ -32,6 +33,7 @@ export default function App() {
       <AuthProvider>
         <ListingProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Navbar />
             <WishlistDrawer />
             <main className="min-h-screen pt-28 md:pt-24 pb-24 md:pb-0">
